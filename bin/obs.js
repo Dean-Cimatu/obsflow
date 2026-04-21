@@ -69,6 +69,9 @@ const { registerCaptureCommands } = await import('../src/commands/capture.js')
 registerCaptureCommands(program)
 
 program.parseAsync(process.argv).catch(err => {
-  console.error(chalk.red('✗ ' + err.message))
+  const verbose = process.argv.includes('--verbose')
+  console.error(chalk.red('✗ ' + (err.message || 'Unexpected error')))
+  if (verbose && err.stack) console.error(chalk.dim(err.stack))
+  else if (!verbose) console.error(chalk.dim('  Run with --verbose for more detail.'))
   process.exit(1)
 })

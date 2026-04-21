@@ -2,6 +2,7 @@ import chalk from 'chalk'
 import { loadConfig } from '../core/config.js'
 import { validateVaultPath, getStateDir } from '../core/vault.js'
 import { buildIndex, loadIndex, saveIndex } from '../core/index.js'
+import { checkForUpdate } from '../core/update-check.js'
 
 const brand = chalk.hex('#7C3AED')
 const teal = chalk.hex('#0D9488')
@@ -61,6 +62,10 @@ function cmdStats() {
   row('Built', builtAt)
   row('Build time', index.elapsed + 'ms')
   console.log()
+
+  checkForUpdate().then(hint => {
+    if (hint) console.log(chalk.dim('  💡 ' + hint) + '\n')
+  }).catch(() => {})
 }
 
 function row(label, value) {

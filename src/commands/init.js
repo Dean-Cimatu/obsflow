@@ -4,6 +4,7 @@ import { input, select, confirm } from '@inquirer/prompts'
 import { existsSync } from 'fs'
 import { loadConfig, saveConfig, DEFAULT_CONFIG, CONFIG_PATH } from '../core/config.js'
 import { scanForVaults, validateVaultPath, ensureStateDir } from '../core/vault.js'
+import { checkForUpdate } from '../core/update-check.js'
 
 const brand = chalk.hex('#7C3AED')
 const teal = chalk.hex('#0D9488')
@@ -75,6 +76,10 @@ export default async function init() {
     `  Config  ${chalk.dim(CONFIG_PATH)}`,
     { padding: 1, margin: 1, borderColor: '#0D9488', borderStyle: 'round' }
   ))
+
+  checkForUpdate().then(hint => {
+    if (hint) console.log('\n' + chalk.dim('  💡 ' + hint))
+  }).catch(() => {})
 }
 
 async function resolveVaultPath(existingConfig) {

@@ -1,5 +1,6 @@
 import chalk from 'chalk'
 import { loadConfig, saveConfig, validateConfig, setConfigKey, CONFIG_PATH } from '../core/config.js'
+import { checkForUpdate } from '../core/update-check.js'
 
 const brand = chalk.hex('#7C3AED')
 const teal = chalk.hex('#0D9488')
@@ -51,6 +52,10 @@ function cmdConfigShow() {
   printRow('git.autoCommit', String(config.git.autoCommit))
   printRow('templates.daily', config.templates.daily || chalk.dim('(default)'))
   console.log()
+
+  checkForUpdate().then(hint => {
+    if (hint) console.log(chalk.dim('  💡 ' + hint) + '\n')
+  }).catch(() => {})
 }
 
 function cmdConfigSet(key, value) {

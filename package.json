@@ -1,7 +1,7 @@
 {
   "name": "obsflow",
-  "version": "0.1.0",
-  "description": "ObsFlow — frictionless Obsidian vault CLI",
+  "version": "1.0.0",
+  "description": "ObsFlow — frictionless Obsidian vault CLI for daily notes, todos, and bulk operations",
   "type": "module",
   "bin": {
     "obs": "./bin/obs.js"
@@ -9,6 +9,34 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "obsidian",
+    "notes",
+    "pkm",
+    "daily-notes",
+    "todo",
+    "markdown",
+    "vault",
+    "cli"
+  ],
+  "homepage": "https://github.com/deancimatu/obsflow#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deancimatu/obsflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/deancimatu/obsflow/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
   },
   "dependencies": {
     "@inquirer/prompts": "^7.5.2",

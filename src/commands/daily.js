@@ -105,8 +105,8 @@ function resolveTarget(target, config, vaultPath) {
     const folder = config.dailyNotesFolder || 'Daily Notes'
     return ensureDailyNote(vaultPath, config)
   }
-  // placeholder for Stage 4 fuzzy-note resolution
-  console.error(chalk.red(`✗ Unknown target: "${target}". Full note search arrives in a later stage.`))
+  console.error(chalk.red(`✗ Unknown target: "${target}".`))
+  console.error(chalk.dim('  Use "today" as the target, or pass a note name.'))
   process.exit(1)
 }
 
