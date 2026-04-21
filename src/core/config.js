@@ -7,6 +7,7 @@ export const CONFIG_PATH = join(homedir(), '.obsflowrc')
 export const DEFAULT_CONFIG = {
   vaultPath: '',
   editor: process.env.EDITOR || 'vim',
+  dailyNotesFolder: 'Daily Notes',
   git: {
     enabled: false,
     autoCommit: false
@@ -89,6 +90,7 @@ function mergeWithDefaults(parsed) {
   return {
     vaultPath: parsed.vaultPath ?? DEFAULT_CONFIG.vaultPath,
     editor: parsed.editor ?? DEFAULT_CONFIG.editor,
+    dailyNotesFolder: parsed.dailyNotesFolder ?? DEFAULT_CONFIG.dailyNotesFolder,
     git: {
       enabled: parsed.git?.enabled ?? DEFAULT_CONFIG.git.enabled,
       autoCommit: parsed.git?.autoCommit ?? DEFAULT_CONFIG.git.autoCommit

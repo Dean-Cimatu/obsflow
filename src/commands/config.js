@@ -46,6 +46,7 @@ function cmdConfigShow() {
 
   printRow('vaultPath', config.vaultPath || chalk.dim('(not set)'))
   printRow('editor', config.editor)
+  printRow('dailyNotesFolder', config.dailyNotesFolder || chalk.dim('Daily Notes'))
   printRow('git.enabled', String(config.git.enabled))
   printRow('git.autoCommit', String(config.git.autoCommit))
   printRow('templates.daily', config.templates.daily || chalk.dim('(default)'))
@@ -68,7 +69,7 @@ function cmdConfigSet(key, value) {
   }
 
   const ALLOWED_KEYS = [
-    'vaultPath', 'editor',
+    'vaultPath', 'editor', 'dailyNotesFolder',
     'git.enabled', 'git.autoCommit',
     'templates.daily'
   ]

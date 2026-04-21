@@ -34,6 +34,15 @@ registerConfigCommands(program)
 const { registerUndoCommands } = await import('../src/commands/undo.js')
 registerUndoCommands(program)
 
+// append / append-to
+const { registerAppendCommands } = await import('../src/commands/append.js')
+registerAppendCommands(program)
+
+// capture commands + default action (must be registered last so default action
+// doesn't shadow the named subcommands above)
+const { registerCaptureCommands } = await import('../src/commands/capture.js')
+registerCaptureCommands(program)
+
 program.parseAsync(process.argv).catch(err => {
   console.error(chalk.red('✗ ' + err.message))
   process.exit(1)
