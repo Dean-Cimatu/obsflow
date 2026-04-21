@@ -43,6 +43,10 @@ registerIndexCommands(program)
 const { registerDailyCommands } = await import('../src/commands/daily.js')
 registerDailyCommands(program)
 
+// todo list / today / overdue / project / done (+ default capture)
+const { registerTodoCommands } = await import('../src/commands/todo.js')
+registerTodoCommands(program)
+
 // append / append-to
 const { registerAppendCommands } = await import('../src/commands/append.js')
 registerAppendCommands(program)

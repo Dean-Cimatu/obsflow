@@ -34,19 +34,6 @@ export function registerCaptureCommands(program) {
     })
 
   program
-    .command('todo [text]')
-    .description("add a task to today's Tasks table")
-    .option('--no-context', 'skip project context auto-detection')
-    .option('--quiet', 'suppress non-error output')
-    .action(async (text, opts) => {
-      text = await resolveText(text)
-      if (!text) { die('No text provided.') }
-      const { config, vaultPath, stateDir } = loadEnv()
-      text = await applyProjectContext(text, vaultPath, stateDir, opts)
-      await writeCapture(config, vaultPath, stateDir, { section: 'Tasks', text, mode: 'table' }, opts)
-    })
-
-  program
     .command('log [text]')
     .description("add a timestamped log entry to today's daily note")
     .option('--quiet', 'suppress non-error output')
