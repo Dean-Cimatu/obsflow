@@ -33,6 +33,11 @@ export function registerBulkCommands(program) {
     .description('rename a tag in frontmatter and inline across the vault')
     .option('--yes', 'skip confirmation prompt')
     .action(cmdRetag)
+
+  program
+    .command('rewrite-note <note>')
+    .description('replace entire note content from stdin (backs up to trash first)')
+    .action(cmdRewriteNote)
 }
 
 // ── rename ─────────────────────────────────────────────────────────────────
@@ -179,6 +184,52 @@ async function cmdRetag(oldTag, newTag, opts) {
   saveIndex(stateDir, newIdx)
 
   console.log(teal(`✓ Retagged`) + chalk.dim(`  #${oldTag} → #${newTag}  (${hits.length} file${hits.length !== 1 ? 's' : ''})`))
+}
+
+// ── rewrite-note ───────────────────────────────────────────────────────────
+
+async function cmdRewriteNote(noteName) {
+  const { vaultPath, stateDir } = loadEnv()
+  const idx = getIndex(vaultPath, stateDir, { verbose: verbose() })
+  const titleMap = buildTitleMap(idx.notes)
+
+  const relPath = titleMap.get(noteName)
+  if (!relPath) {
+    console.error(chalk.red(`✗ No note named "${noteName}" found.`))
+    console.error(chalk.dim('  Run obs index rebuild if you just added it.'))
+    process.exit(1)
+  }
+
+  if (process.stdin.isTTY) {
+    console.error(chalk.red('✗ No content on stdin.'))
+    console.error(chalk.dim('  Usage: echo "new content" | obs rewrite-note "Note Name"'))
+    process.exit(1)
+  }
+
+  const newContent = await readStdin()
+  if (!newContent.trim()) {
+    console.error(chalk.red('✗ Stdin was empty — aborting to prevent data loss.'))
+    process.exit(1)
+  }
+
+  const absPath = join(vaultPath, relPath)
+  pushToTrash(stateDir, absPath)
+  writeFileSync(absPath, newContent, 'utf8')
+
+  const newIdx = buildIndex(vaultPath)
+  saveIndex(stateDir, newIdx)
+
+  console.log(teal('✓ Rewritten') + chalk.dim(`  ${relPath}`))
+}
+
+async function readStdin() {
+  return new Promise((resolve, reject) => {
+    let data = ''
+    process.stdin.setEncoding('utf8')
+    process.stdin.on('data', chunk => { data += chunk })
+    process.stdin.on('end', () => resolve(data))
+    process.stdin.on('error', reject)
+  })
 }
 
 // ── link replacement core (exported for tests) ─────────────────────────────
