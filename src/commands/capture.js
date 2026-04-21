@@ -11,8 +11,10 @@ import {
 } from '../core/daily.js'
 import { classify } from '../core/classifier.js'
 import { detectProject, getVaultNoteTitles } from '../core/project.js'
+import { tryIncrementalUpdate, getIndex, getTitlesFromIndex } from '../core/index.js'
 
 const teal = chalk.hex('#0D9488')
+const verbose = () => process.argv.includes('--verbose')
 
 export function registerCaptureCommands(program) {
   // Default: obs "text" — classifier routing
@@ -24,8 +26,9 @@ export function registerCaptureCommands(program) {
       text = await resolveText(text)
       if (!text) { program.help(); return }
       const { config, vaultPath, stateDir } = loadEnv()
-      text = await applyProjectContext(text, vaultPath, opts)
-      const noteTitles = getVaultNoteTitles(vaultPath)
+      const idx = getIndex(vaultPath, stateDir, { verbose: verbose() })
+      text = await applyProjectContext(text, vaultPath, stateDir, opts)
+      const noteTitles = getTitlesFromIndex(idx)
       const result = classify(text, { knownProjects: noteTitles })
       await writeCapture(config, vaultPath, stateDir, result, opts)
     })
@@ -39,7 +42,7 @@ export function registerCaptureCommands(program) {
       text = await resolveText(text)
       if (!text) { die('No text provided.') }
       const { config, vaultPath, stateDir } = loadEnv()
-      text = await applyProjectContext(text, vaultPath, opts)
+      text = await applyProjectContext(text, vaultPath, stateDir, opts)
       await writeCapture(config, vaultPath, stateDir, { section: 'Tasks', text, mode: 'table' }, opts)
     })
 
@@ -94,7 +97,6 @@ async function writeCapture(config, vaultPath, stateDir, result, opts) {
     if (result.mode === 'table') {
       updated = appendToTasksTable(raw, result.text)
     } else if (result.subsection) {
-      // append to subsection (e.g. Learning Log → Key insights)
       updated = appendToSection(raw, result.subsection, result.text)
     } else {
       updated = appendToSection(raw, result.section, result.text)
@@ -108,27 +110,22 @@ async function writeCapture(config, vaultPath, stateDir, result, opts) {
   }
 
   writeFileSync(notePath, updated, 'utf8')
+  tryIncrementalUpdate(vaultPath, stateDir, notePath)
 
   if (!opts.quiet) {
     const target = result.subsection
       ? `${result.section} → ${result.subsection}`
       : result.section
-    console.log(teal('✓') + ` Appended to ${chalk.bold(target)} → ${chalk.dim(require_daily_name(notePath))}`)
+    console.log(teal('✓') + ` Appended to ${chalk.bold(target)} → ${chalk.dim(notePath.split('/').pop())}`)
   }
 }
 
-function require_daily_name(notePath) {
-  return notePath.split('/').slice(-1)[0]
-}
-
-async function applyProjectContext(text, vaultPath, opts) {
+async function applyProjectContext(text, vaultPath, stateDir, opts) {
   if (opts.context === false) return text
   try {
-    const project = detectProject(vaultPath)
+    const project = detectProject(vaultPath, process.cwd(), 0.8, stateDir)
     if (project) return text + ` [[${project}]]`
-  } catch {
-    // best-effort; never block capture
-  }
+  } catch { /* best-effort */ }
   return text
 }
 
@@ -148,29 +145,19 @@ export async function resolveText(arg) {
 
 function loadEnv() {
   let config
-  try {
-    config = loadConfig()
-  } catch (err) {
-    console.error(chalk.red('✗ ' + err.message))
-    process.exit(1)
+  try { config = loadConfig() } catch (err) {
+    console.error(chalk.red('✗ ' + err.message)); process.exit(1)
   }
-  if (!config || !config.vaultPath) {
+  if (!config?.vaultPath) {
     console.error(chalk.red('✗ Vault not configured.'))
-    console.error(chalk.dim('  Fix: run obs init first.'))
-    process.exit(1)
+    console.error(chalk.dim('  Fix: run obs init first.')); process.exit(1)
   }
-  try {
-    validateVaultPath(config.vaultPath)
-  } catch (err) {
-    console.error(chalk.red('✗ ' + err.message))
-    process.exit(1)
+  try { validateVaultPath(config.vaultPath) } catch (err) {
+    console.error(chalk.red('✗ ' + err.message)); process.exit(1)
   }
-  const vaultPath = config.vaultPath
-  const stateDir = getStateDir(vaultPath)
-  return { config, vaultPath, stateDir }
+  return { config, vaultPath: config.vaultPath, stateDir: getStateDir(config.vaultPath) }
 }
 
 function die(msg) {
-  console.error(chalk.red('✗ ' + msg))
-  process.exit(1)
+  console.error(chalk.red('✗ ' + msg)); process.exit(1)
 }

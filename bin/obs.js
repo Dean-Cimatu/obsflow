@@ -17,6 +17,7 @@ program
   .name('obs')
   .description(brand('ObsFlow') + dim(' — frictionless Obsidian vault CLI'))
   .version(pkg.version, '-v, --version', 'print version')
+  .option('--verbose', 'enable verbose output')
   .addHelpText('beforeAll', brand('\n  ObsFlow') + ' v' + pkg.version + '\n')
 
 // init
@@ -33,6 +34,10 @@ registerConfigCommands(program)
 // undo / trash
 const { registerUndoCommands } = await import('../src/commands/undo.js')
 registerUndoCommands(program)
+
+// index rebuild / stats
+const { registerIndexCommands } = await import('../src/commands/index.js')
+registerIndexCommands(program)
 
 // daily / today / yesterday / edit / open
 const { registerDailyCommands } = await import('../src/commands/daily.js')
