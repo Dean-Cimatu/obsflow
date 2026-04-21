@@ -1,0 +1,23 @@
+{
+  "name": "obsflow",
+  "version": "0.1.0",
+  "description": "ObsFlow — frictionless Obsidian vault CLI",
+  "type": "module",
+  "bin": {
+    "obs": "./bin/obs.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^7.5.2",
+    "boxen": "^8.0.1",
+    "chalk": "^5.4.1",
+    "commander": "^13.1.0",
+    "dayjs": "^1.11.13"
+  },
+  "devDependencies": {
+    "vitest": "^3.1.2"
+  }
+}

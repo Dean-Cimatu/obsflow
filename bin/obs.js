@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+
+import { program } from 'commander'
+import chalk from 'chalk'
+import { createRequire } from 'module'
+import { fileURLToPath } from 'url'
+import { readFileSync } from 'fs'
+import { join, dirname } from 'path'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8'))
+
+const brand = chalk.hex('#7C3AED')
+const dim = chalk.dim
+
+program
+  .name('obs')
+  .description(brand('ObsFlow') + dim(' — frictionless Obsidian vault CLI'))
+  .version(pkg.version, '-v, --version', 'print version')
+  .addHelpText('beforeAll', brand('\n  ObsFlow') + ' v' + pkg.version + '\n')
+
+// init
+const { default: initCmd } = await import('../src/commands/init.js')
+program
+  .command('init')
+  .description('first-run wizard — create config and vault state folder')
+  .action(initCmd)
+
+// config
+const { registerConfigCommands } = await import('../src/commands/config.js')
+registerConfigCommands(program)
+
+// undo / trash
+const { registerUndoCommands } = await import('../src/commands/undo.js')
+registerUndoCommands(program)
+
+program.parseAsync(process.argv).catch(err => {
+  console.error(chalk.red('✗ ' + err.message))
+  process.exit(1)
+})
