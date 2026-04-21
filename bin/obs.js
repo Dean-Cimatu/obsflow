@@ -51,6 +51,18 @@ registerTodoCommands(program)
 const { registerAppendCommands } = await import('../src/commands/append.js')
 registerAppendCommands(program)
 
+// bulk ops — rename / move / retag
+const { registerBulkCommands } = await import('../src/commands/bulk.js')
+registerBulkCommands(program)
+
+// audit — broken links / orphans / empty / duplicates
+const { registerAuditCommands } = await import('../src/commands/audit.js')
+registerAuditCommands(program)
+
+// sync — git pull / commit / push
+const { registerSyncCommands } = await import('../src/commands/sync.js')
+registerSyncCommands(program)
+
 // capture commands + default action (must be registered last so default action
 // doesn't shadow the named subcommands above)
 const { registerCaptureCommands } = await import('../src/commands/capture.js')
