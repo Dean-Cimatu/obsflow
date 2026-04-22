@@ -59,6 +59,10 @@ registerBulkCommands(program)
 const { registerAuditCommands } = await import('../src/commands/audit.js')
 registerAuditCommands(program)
 
+// search — full-text search across vault
+const { registerSearchCommands } = await import('../src/commands/search.js')
+registerSearchCommands(program)
+
 // sync — git pull / commit / push
 const { registerSyncCommands } = await import('../src/commands/sync.js')
 registerSyncCommands(program)
